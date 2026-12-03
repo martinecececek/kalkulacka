@@ -191,6 +191,30 @@ h1 {
   font-weight: 400;
 }
 
+/* ---------- Collapsible function groups ---------- */
+.group h2 { margin: 0 0 8px; }
+.group-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  height: auto;
+  padding: 2px 2px;
+  border-radius: 6px;
+  background: transparent;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  color: inherit;
+}
+.group-toggle:hover { background: transparent; color: var(--text); }
+.group-toggle:active { transform: none; }
+.group-toggle span:first-child { flex: 1; text-align: left; }
+.group-toggle .chev { flex: none; margin-left: 6px; font-size: 12px; transition: transform .15s; }
+.group.collapsed h2 { margin-bottom: 0; }
+.group.collapsed .chev { transform: rotate(-90deg); }
+.group.collapsed > :not(h2) { display: none; }
+
 /* ---------- Toolbar ---------- */
 .toolbar {
   display: flex;
@@ -252,12 +276,14 @@ button.icon {
 
 button.toggle.active { background: var(--accent); color: #fff; }
 
-/* ---------- Panels ---------- */
-.panels {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 16px;
-}
+/* ---------- Layout ----------
+   Phone: display, toolbar and number pad are pinned at the top (.calc-top),
+   the function groups scroll underneath.
+   Wide screens: .calc-top dissolves (display: contents) so the pad sits
+   beside the functions as before. */
+.calc { display: flex; flex-direction: column; gap: 16px; }
+.calc-top { display: flex; flex-direction: column; }
+.calc-top .toolbar { margin: 14px 0; }
 
 .functions {
   display: grid;
@@ -350,6 +376,25 @@ button.toggle.active { background: var(--accent); color: #fff; }
 .pad .num:hover { background: var(--key-hover); }
 .pad .op { background: var(--op); color: var(--op-text); font-size: 22px; }
 .pad .soft { font-size: 15px; }
+.pad .ans-key {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  padding: 0 4px;
+  line-height: 1.1;
+}
+.pad .ans-key .key-val {
+  max-width: 100%;
+  font-family: "JetBrains Mono", ui-monospace, Consolas, monospace;
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--op-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .pad .danger { background: var(--danger); color: var(--danger-text); font-weight: 600; font-size: 15px; }
 .pad .eq {
   grid-column: span 2;
@@ -360,7 +405,31 @@ button.toggle.active { background: var(--accent); color: #fff; }
 .pad .eq:hover { background: var(--accent-hover); }
 
 @media (min-width: 760px) {
-  .panels { grid-template-columns: 1.35fr 1fr; align-items: start; }
+  .calc { display: grid; grid-template-columns: 1.35fr 1fr; gap: 0 16px; align-items: start; }
+  .calc-top { display: contents; }
+  .calc-top .display, .calc-top .toolbar { grid-column: 1 / -1; }
+  .calc .functions { grid-column: 1; grid-row: 3; }
+  .calc-top .pad { grid-column: 2; grid-row: 3; }
+}
+
+/* Phone: keep the display and the number pad on screen while the functions scroll */
+@media (max-width: 759px) and (min-height: 560px) {
+  .calc-top {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    margin: 0 -16px;
+    padding: 8px 16px 10px;
+    background: var(--bg);
+    box-shadow: 0 10px 12px -12px rgba(0, 0, 0, .35);
+  }
+  .calc-top .display { padding: 8px 14px 10px; border-radius: 14px; }
+  .calc-top .status { min-height: 16px; }
+  .calc-top .expr { height: 26px; line-height: 26px; margin-top: 2px; font-size: 17px; }
+  .calc-top .result { min-height: 36px; line-height: 36px; font-size: 30px; }
+  .calc-top .toolbar { margin: 8px 0; }
+  .calc-top .pad { padding: 8px; gap: 6px; }
+  .calc-top .pad button { height: 44px; }
 }
 
 @media (max-width: 520px) {

@@ -15,6 +15,7 @@ No build step and no dependencies.
 - Light and dark theme that follows the system setting
 - English and Czech: the CZ / EN switch in the header translates the whole site (`i18n.js`); Czech browsers start in Czech
 - Keyboard support; memory, angle mode and history are saved in the browser
+- Function groups (trigonometry, powers, more, memory) fold away with a tap on their heading; on phones the display and number pad stay pinned at the top while the functions scroll underneath
 
 ## GPS coordinates page (`coords.html`)
 
@@ -43,6 +44,30 @@ Star data comes from [d3-celestial](https://github.com/ofrohn/d3-celestial) by O
 - Table of the Sun's declination for every day of the year (`sun-data.js`), today highlighted
 - Pick a date or click a cell to see its declination, the Sun's noon height and the day length for your latitude
 - Year chart of the declination (solstices and equinoxes marked), the noon Sun height or the day length for your latitude; hover to read a day, click to look it up (`sun.html#noon`, `#day` open those views)
+
+## Island map page (`island.html`)
+
+A generator and editor for a topographic map of an ideal island on the equator (1 : 100 000, A3 sheet, UTM):
+
+- Generate an island from a seed: highest point (600–1000 m), size (share of the 200 × 200 mm map field), coastline detail, ruggedness, which side the coastal lowland is on, number of lakes
+- Shape the relief with brushes: Push (drag the contours), Raise, Lower, Smooth, Flatten. Contours update live, with index contours and contour numbers that sit in gaps in the line with the tops of the digits facing uphill
+- Rivers and lakes are calculated from the terrain (depression filling, flow direction and accumulation), so they always run downhill into bays and lakes; valleys are cut in where rivers cross contours
+- Tropical vegetation (rainforest, palm groves, mangroves, grassland) is generated and can be painted
+- Names with fixed styles per kind (town, village, peak, range, cape, region, river, lake/bay, sea, feature note); water names in blue italics. Auto names in an invented language for the sea, main rivers, lakes, bays, capes and the main ridge
+- Spot heights, contour numbers, map symbols (church, chapel, castle, chateau, ruin, lighthouse, lookout tower, viewpoint, filling station, campsite, harbour, cave, spring, waterfall…), buildings, roads and lines (main/minor road, track, footpath, tunnel, red/blue/green marked tourist trails, cableway, power line, pier) with automatic bridges and a slope readout, and areas (built-up area, sports ground, beach, swamp)
+- Every stream gets a spring mark at its source and the steepest drops get waterfall marks, both recalculated when the terrain changes
+- Settlements and roads can be generated: a harbour town and villages spread over the island, all joined into one road network routed over the terrain (with tunnels through ridges where that is shorter), plus lighthouses, a castle, a filling station, caves, a campsite and marked trails over the summits
+- The sheet has the frame with minute and 10″ divisions, corner coordinates, the 2 km UTM grid, emphasised equator and central meridian (λ = 3° + 6° · n), title, scale, a legend built from what is on the map, and the author line. Map text in Czech or English
+- An assignment checklist, layers (e.g. print only the names), undo/redo, autosave, project files, SVG/PNG export and A3 printing
+
+## Flashcards page (`flashcards.html`)
+
+- Load a JSON or CSV file (choose it, drop it on the page or paste the text) and turn it into a deck of flashcards
+- CSV with commas, semicolons or tabs, quoted cells and an optional header row; JSON as a list of objects, a list of pairs, an object of term → definition, or an object holding such a list
+- Pick which column is the front, the back and an optional hint, with a live preview; common column names (front/back, question/answer, term/definition, otázka/odpověď, pojem/význam…) are recognised
+- Study by flipping cards or by typing the answer (capitals, accents and small typos are forgiven; several answers can be separated by `;` `/` `,`), mark "know it" / "still learning", then repeat only the cards you missed
+- Shuffle, show the back first, study only unknown cards, browse and search all cards; keyboard shortcuts and swiping on phones
+- Decks and progress are kept in the browser; export a deck back to JSON or CSV; image links in cells show the picture
 
 ## Run locally
 

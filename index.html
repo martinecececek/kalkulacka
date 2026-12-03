@@ -20,37 +20,72 @@
         <a href="coords.html">Coordinates</a>
         <a href="stars.html">Star map</a>
         <a href="sun.html">Sun</a>
+        <a href="island.html">Island</a>
+        <a href="flashcards.html">Flashcards</a>
       </nav>
     </header>
 
-    <section class="display" aria-live="polite">
-      <div class="status">
-        <span id="i-hyp" class="badge">HYP</span>
-        <span id="i-m" class="badge">M</span>
-        <span id="i-sto" class="badge">STO</span>
-      </div>
-      <div class="expr" id="expr"></div>
-      <div class="result" id="result">0</div>
-    </section>
+    <div class="calc">
+      <div class="calc-top">
+        <section class="display" aria-live="polite">
+          <div class="status">
+            <span id="i-hyp" class="badge">HYP</span>
+            <span id="i-m" class="badge">M</span>
+            <span id="i-sto" class="badge">STO</span>
+          </div>
+          <div class="expr" id="expr"></div>
+          <div class="result" id="result">0</div>
+        </section>
 
-    <div class="toolbar">
-      <div class="nav">
-        <button class="icon" data-k="left" title="Move cursor left" aria-label="Move cursor left">◀</button>
-        <button class="icon" data-k="right" title="Move cursor right" aria-label="Move cursor right">▶</button>
-        <button class="icon" data-k="up" title="Previous calculation" aria-label="Previous calculation">▲</button>
-        <button class="icon" data-k="down" title="Next calculation" aria-label="Next calculation">▼</button>
-      </div>
-      <div class="segmented" role="group" aria-label="Angle unit">
-        <button data-k="deg">DEG</button>
-        <button data-k="rad">RAD</button>
-        <button data-k="gra">GRA</button>
-      </div>
-    </div>
+        <div class="toolbar">
+          <div class="nav">
+            <button class="icon" data-k="left" title="Move cursor left" aria-label="Move cursor left">◀</button>
+            <button class="icon" data-k="right" title="Move cursor right" aria-label="Move cursor right">▶</button>
+            <button class="icon" data-k="up" title="Previous calculation" aria-label="Previous calculation">▲</button>
+            <button class="icon" data-k="down" title="Next calculation" aria-label="Next calculation">▼</button>
+          </div>
+          <div class="segmented" role="group" aria-label="Angle unit">
+            <button data-k="deg">DEG</button>
+            <button data-k="rad">RAD</button>
+            <button data-k="gra">GRA</button>
+          </div>
+        </div>
 
-    <div class="panels">
+        <section class="pad" aria-label="Number pad">
+          <button data-k="ac" class="danger">AC</button>
+          <button data-k="del" class="soft">DEL</button>
+          <button data-k="lp" class="soft">(</button>
+          <button data-k="rp" class="soft">)</button>
+
+          <button data-k="d7" class="num">7</button>
+          <button data-k="d8" class="num">8</button>
+          <button data-k="d9" class="num">9</button>
+          <button data-k="div" class="op">÷</button>
+
+          <button data-k="d4" class="num">4</button>
+          <button data-k="d5" class="num">5</button>
+          <button data-k="d6" class="num">6</button>
+          <button data-k="mul" class="op">×</button>
+
+          <button data-k="d1" class="num">1</button>
+          <button data-k="d2" class="num">2</button>
+          <button data-k="d3" class="num">3</button>
+          <button data-k="sub" class="op">−</button>
+
+          <button data-k="d0" class="num">0</button>
+          <button data-k="dot" class="num">.</button>
+          <button data-k="exp" class="soft" title="×10 to the power">×10ˣ</button>
+          <button data-k="add" class="op">+</button>
+
+          <button data-k="neg" class="soft" title="Negative sign">(−)</button>
+          <button data-k="ans" class="soft ans-key"><span class="key-label">Ans</span><span class="key-val" id="pad-ans">0</span></button>
+          <button data-k="eq" class="eq">=</button>
+        </section>
+      </div>
+
       <div class="functions">
         <section class="group">
-          <h2>Trigonometry</h2>
+          <h2><button type="button" class="group-toggle" aria-expanded="true"><span>Trigonometry</span><span class="chev" aria-hidden="true">▾</span></button></h2>
           <div class="grid">
             <button data-k="sin">sin</button>
             <button data-k="cos">cos</button>
@@ -64,7 +99,7 @@
         </section>
 
         <section class="group">
-          <h2>Powers &amp; logarithms</h2>
+          <h2><button type="button" class="group-toggle" aria-expanded="true"><span>Powers &amp; logarithms</span><span class="chev" aria-hidden="true">▾</span></button></h2>
           <div class="grid">
             <button data-k="sq">x²</button>
             <button data-k="cube">x³</button>
@@ -82,7 +117,7 @@
         </section>
 
         <section class="group">
-          <h2>More</h2>
+          <h2><button type="button" class="group-toggle" aria-expanded="true"><span>More</span><span class="chev" aria-hidden="true">▾</span></button></h2>
           <div class="grid">
             <button data-k="pi">π</button>
             <button data-k="e">e</button>
@@ -100,7 +135,7 @@
         </section>
 
         <section class="group memory" id="memory">
-          <h2>Memory</h2>
+          <h2><button type="button" class="group-toggle" aria-expanded="true"><span>Memory</span><span class="chev" aria-hidden="true">▾</span></button></h2>
           <div class="grid">
             <button data-k="sto" class="toggle" title="Store the result: press STO, then a variable">STO</button>
             <button data-k="mplus" title="Add the result to M">M+</button>
@@ -120,37 +155,6 @@
           <p class="group-hint" id="mem-hint">Tap a variable to use it in a calculation. To save a result, press STO and then a variable.</p>
         </section>
       </div>
-
-      <section class="pad" aria-label="Number pad">
-        <button data-k="ac" class="danger">AC</button>
-        <button data-k="del" class="soft">DEL</button>
-        <button data-k="lp" class="soft">(</button>
-        <button data-k="rp" class="soft">)</button>
-
-        <button data-k="d7" class="num">7</button>
-        <button data-k="d8" class="num">8</button>
-        <button data-k="d9" class="num">9</button>
-        <button data-k="div" class="op">÷</button>
-
-        <button data-k="d4" class="num">4</button>
-        <button data-k="d5" class="num">5</button>
-        <button data-k="d6" class="num">6</button>
-        <button data-k="mul" class="op">×</button>
-
-        <button data-k="d1" class="num">1</button>
-        <button data-k="d2" class="num">2</button>
-        <button data-k="d3" class="num">3</button>
-        <button data-k="sub" class="op">−</button>
-
-        <button data-k="d0" class="num">0</button>
-        <button data-k="dot" class="num">.</button>
-        <button data-k="exp" class="soft" title="×10 to the power">×10ˣ</button>
-        <button data-k="add" class="op">+</button>
-
-        <button data-k="neg" class="soft" title="Negative sign">(−)</button>
-        <button data-k="ans" class="soft">Ans</button>
-        <button data-k="eq" class="eq">=</button>
-      </section>
     </div>
 
     <p class="help" data-i18n-html="help-keys">

@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Flashcards</title>
+  <meta name="description" content="Make flashcards from a JSON or CSV file and study them: flip, type the answer, repeat what you don't know yet.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23a855f7'/><rect x='8' y='10' width='16' height='12' rx='2' fill='white'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="flashcards.css">
+</head>
+<body>
+  <main class="app wide">
+    <header class="page-head">
+      <h1>Flashcards</h1>
+      <nav class="tabs">
+        <a href="index.html">Calculator</a>
+        <a href="coords.html">Coordinates</a>
+        <a href="stars.html">Star map</a>
+        <a href="sun.html">Sun</a>
+        <a href="island.html">Island</a>
+        <a href="flashcards.html" aria-current="page">Flashcards</a>
+      </nav>
+    </header>
+
+    <!-- Library: load data, set up a deck, list of decks -->
+    <div id="library">
+      <div class="lib-grid">
+        <section class="card">
+          <h2>Load data</h2>
+          <label class="drop" id="drop">
+            <input type="file" id="file" accept=".json,.csv,.tsv,.txt,application/json,text/csv" hidden>
+            <span class="drop-icon" aria-hidden="true">⇪</span>
+            <span class="drop-main">Choose a JSON or CSV file</span>
+            <span class="muted small-text">or drop it here</span>
+          </label>
+          <details class="paste">
+            <summary>Paste text instead</summary>
+            <textarea id="paste" rows="6" spellcheck="false" placeholder="front;back&#10;vrstevnice;contour line&#10;kóta;spot height"></textarea>
+            <button type="button" class="small" id="paste-load">Read pasted text</button>
+          </details>
+          <div class="btn-row">
+            <button type="button" class="small" id="sample">Try a sample deck</button>
+          </div>
+          <p class="error" id="load-error" hidden></p>
+          <details class="formats">
+            <summary>What data works?</summary>
+            <div class="format-help">
+              <p data-i18n-html="fc-csv"><b>CSV</b>: one card per row. Commas, semicolons or tabs between columns. A header row is optional.</p>
+              <pre data-no-i18n>front;back;hint
+vrstevnice;contour line;brown
+kóta;spot height;</pre>
+              <p data-i18n-html="fc-json"><b>JSON</b>: a list of objects, a list of pairs, or an object of term → definition.</p>
+              <pre data-no-i18n>[
+  { "front": "vrstevnice", "back": "contour line" },
+  { "front": "kóta", "back": "spot height" }
+]
+{ "vrstevnice": "contour line", "kóta": "spot height" }</pre>
+              <p>A cell with an image link (.png, .jpg, .svg…) shows the picture. Line breaks are kept.</p>
+            </div>
+          </details>
+        </section>
+
+        <section class="card" id="setup" hidden>
+          <h2>Set up the deck</h2>
+          <div class="fields">
+            <label class="wide">Deck name <input id="deck-name" autocomplete="off"></label>
+            <label>Front <select id="col-front"></select></label>
+            <label>Back <select id="col-back"></select></label>
+            <label>Hint (optional) <select id="col-extra"></select></label>
+            <label class="check"><input type="checkbox" id="has-header"> First row is a header</label>
+          </div>
+          <p class="muted small-text" id="setup-info"></p>
+          <div class="preview-wrap" data-no-i18n>
+            <table class="preview" id="preview"></table>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="primary" id="create">Create flashcards</button>
+            <button type="button" class="small" id="cancel-setup">Cancel</button>
+          </div>
+        </section>
+      </div>
+
+      <section class="card decks-card">
+        <h2>Your decks</h2>
+        <p class="muted small-text" id="no-decks">No decks yet. Load a file above or try the sample deck.</p>
+        <ul class="decks" id="decks" data-no-i18n></ul>
+      </section>
+    </div>
+
+    <!-- Study -->
+    <div id="study" hidden>
+      <div class="study-head">
+        <button type="button" class="small" id="back">← Decks</button>
+        <h2 class="deck-title" id="study-title" data-no-i18n></h2>
+        <div class="segmented" role="group" aria-label="Study mode">
+          <button type="button" data-mode="flip" class="active">Flip</button>
+          <button type="button" data-mode="type">Typing</button>
+          <button type="button" data-mode="list">All cards</button>
+        </div>
+      </div>
+      <div class="study-opts">
+        <label class="check"><input type="checkbox" id="opt-shuffle" checked> Shuffle</label>
+        <label class="check"><input type="checkbox" id="opt-reverse"> Back first</label>
+        <label class="check"><input type="checkbox" id="opt-unknown"> Only cards I don't know yet</label>
+        <button type="button" class="small" id="restart">Start again</button>
+        <button type="button" class="small" id="reset-progress">Forget progress</button>
+      </div>
+
+      <div class="progress" aria-hidden="true"><div class="bar" id="bar"></div></div>
+      <div class="counts">
+        <span id="count-pos"></span>
+        <span><span class="dot ok"></span><span id="count-known"></span></span>
+        <span><span class="dot again"></span><span id="count-again"></span></span>
+      </div>
+
+      <section class="stage" id="stage">
+        <div class="flash" id="flash" tabindex="0" role="button" aria-label="Flip the card">
+          <div class="flash-inner" id="flash-inner">
+            <div class="face front" data-no-i18n><div class="face-body" id="face-front"></div></div>
+            <div class="face back" data-no-i18n><div class="face-body" id="face-back"></div><div class="hint" id="face-hint"></div></div>
+          </div>
+        </div>
+
+        <form class="type-box" id="type-box" hidden autocomplete="off">
+          <input id="type-input" placeholder="Type the answer" autocomplete="off" autocapitalize="off" spellcheck="false">
+          <button type="submit" class="primary" id="type-check">Check</button>
+          <p class="type-result" id="type-result" data-no-i18n></p>
+        </form>
+
+        <div class="answer-btns" id="answer-btns">
+          <button type="button" class="again" id="btn-again"><span>Still learning</span><kbd>1</kbd></button>
+          <button type="button" class="flip-btn" id="btn-flip"><span>Flip</span><kbd>Space</kbd></button>
+          <button type="button" class="ok" id="btn-know"><span>Know it</span><kbd>2</kbd></button>
+        </div>
+        <div class="nav-btns">
+          <button type="button" class="small" id="btn-prev">← Previous</button>
+          <span class="muted small-text hint-keys">Space flip · 1 still learning · 2 know it · ← previous · swipe on a phone</span>
+        </div>
+
+        <div class="summary card" id="summary" hidden>
+          <h2>Round finished</h2>
+          <p class="big-line" id="summary-text"></p>
+          <div class="btn-row">
+            <button type="button" class="primary" id="again-round">Repeat the cards I didn't know</button>
+            <button type="button" class="small" id="full-round">Go through all cards again</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="card list-card" id="list" hidden>
+        <input class="search" id="search" placeholder="Search cards" autocomplete="off">
+        <div class="list-wrap" data-no-i18n>
+          <table class="cards-table" id="cards-table"></table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="i18n.js"></script>
+  <script src="flashcards.js"></script>
+</body>
+</html>

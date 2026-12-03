@@ -1,0 +1,194 @@
+.app.island-app { max-width: none; padding: 16px 16px 20px; }
+
+.island-layout {
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+@media (max-width: 900px) {
+  .island-layout { grid-template-columns: 1fr; }
+  .stage { order: -1; }
+}
+
+/* ---------- Side panel ---------- */
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: calc(100vh - 90px);
+  overflow-y: auto;
+  padding-right: 2px;
+  scrollbar-width: thin;
+}
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 12px 12px;
+  min-width: 0;
+}
+.card summary {
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  color: var(--muted);
+  list-style: none;
+  user-select: none;
+}
+.card summary::-webkit-details-marker { display: none; }
+.card summary::before { content: '▸ '; }
+.card[open] summary::before { content: '▾ '; }
+.card[open] summary { margin-bottom: 10px; }
+
+.fields { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 10px; }
+.fields .wide, .fields label.wide { grid-column: 1 / -1; }
+.side label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--muted);
+  min-width: 0;
+}
+.side label output { color: var(--text); font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 11px; }
+.side input:not([type="range"]):not([type="checkbox"]), .side select, .side textarea, .tool-opts select, .tool-opts input:not([type="range"]) {
+  width: 100%;
+  height: 32px;
+  padding: 0 8px;
+  font: inherit;
+  font-size: 13px;
+  color: var(--text);
+  background: var(--num);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  min-width: 0;
+}
+.side textarea { height: 56px; padding: 6px 8px; resize: vertical; }
+.side input:focus, .side select:focus, .side textarea:focus { outline: 2px solid var(--accent); outline-offset: -1px; border-color: transparent; }
+.side input[type="range"], .tool-opts input[type="range"] { width: 100%; accent-color: var(--accent); margin: 2px 0; }
+.inline { display: flex; gap: 6px; }
+.inline input { flex: 1; }
+
+button.small { height: 30px; padding: 0 10px; font-size: 12px; font-weight: 600; border-radius: 8px; }
+button.icon-btn { min-width: 30px; padding: 0 8px; font-size: 15px; }
+button.primary {
+  width: 100%;
+  height: 36px;
+  margin-top: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #fff;
+  background: var(--accent);
+}
+button.primary:hover { background: var(--accent-hover); }
+button.wide-btn { width: 100%; margin-top: 6px; }
+button.danger { color: var(--danger-text); background: var(--danger); }
+.btn-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.hint { margin: 8px 0 0; font-size: 11.5px; line-height: 1.45; color: var(--muted); }
+
+.layers { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 10px; }
+.layers label { flex-direction: row; align-items: center; gap: 6px; font-size: 12.5px; color: var(--text); cursor: pointer; }
+.layers input { accent-color: var(--accent); }
+
+.checks { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; }
+.checks li { display: flex; gap: 8px; align-items: baseline; }
+.checks .mark { flex: none; width: 16px; text-align: center; font-weight: 700; }
+.checks .ok .mark { color: #2f9e5b; }
+.checks .bad .mark { color: var(--error); }
+.checks .val { margin-left: auto; color: var(--muted); font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 11px; white-space: nowrap; }
+
+#props .fields { margin-bottom: 8px; }
+#props .kind { font-size: 13px; font-weight: 600; margin: 0 0 8px; }
+
+/* ---------- Stage ---------- */
+.stage {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  position: sticky;
+  top: 10px;
+}
+.toolbar-island {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 6px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.tools { display: flex; flex-wrap: wrap; gap: 3px; }
+.tools button {
+  height: 32px;
+  min-width: 34px;
+  padding: 0 8px;
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.tools button .ic { font-size: 15px; line-height: 1; }
+.tools button.active { background: var(--accent); color: #fff; }
+.tools .sep { width: 1px; align-self: stretch; margin: 2px 3px; background: var(--border); }
+.tool-opts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.tool-opts label { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.tool-opts input[type="range"] { width: 90px; }
+.tool-opts select { width: auto; height: 30px; }
+.view-btns { display: flex; gap: 3px; margin-left: auto; }
+
+.viewport {
+  position: relative;
+  height: calc(100vh - 150px);
+  min-height: 420px;
+  overflow: hidden;
+  background: #8c929e;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  touch-action: none;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .viewport { background: #0b0d11; }
+}
+#sheet { display: block; width: 100%; height: 100%; user-select: none; -webkit-user-select: none; }
+#sheet text { cursor: default; }
+.viewport.tool-pan, .viewport.panning { cursor: grab; }
+.viewport.panning { cursor: grabbing; }
+.viewport.tool-brush { cursor: none; }
+.viewport.tool-place { cursor: crosshair; }
+.status-line {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  font: 11px "JetBrains Mono", ui-monospace, monospace;
+  color: #fff;
+  background: rgba(20, 22, 28, .7);
+  pointer-events: none;
+  white-space: nowrap;
+}
+.status-line:empty { display: none; }
+
+#print-root { display: none; }
+
+@media print {
+  @page { size: A3 landscape; margin: 0; }
+  body > *:not(#print-root) { display: none !important; }
+  html, body { background: #fff; }
+  #print-root { display: block; }
+  #print-root svg { display: block; width: 420mm; height: 297mm; }
+}

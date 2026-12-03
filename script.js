@@ -281,6 +281,18 @@ function fmtNum(x) {
   return s.includes('e') ? sci(x) : stripZeros(s);
 }
 
+// Short form that fits on a key: at most about 9 characters
+function fmtShort(x) {
+  const s = fmtNum(x);
+  if (s.length <= 9) return s;
+  const a = Math.abs(x);
+  if (a >= 1e7 || a < 1e-3) {
+    const [m, e] = x.toExponential(2).split('e');
+    return `${stripZeros(m)}×10${sup(Number(e))}`;
+  }
+  return String(Number(x.toPrecision(a >= 1e5 ? 7 : 6)));
+}
+
 function toFraction(x) {
   if (Number.isInteger(x) || Math.abs(x) >= 1e10) return null;
   const tol = 1e-12 * Math.max(1, Math.abs(x));
@@ -603,6 +615,9 @@ function renderMemory() {
   }
   state.justStored = null;
   $('ans-val').textContent = fmtNum(state.ans);
+  // the Ans key on the number pad always shows the last result
+  $('pad-ans').textContent = fmtShort(state.ans);
+  $('pad-ans').parentElement.title = `Ans = ${fmtNum(state.ans)}`;
 }
 
 /* ---------------- Persistence ---------------- */
@@ -672,3 +687,41 @@ document.addEventListener('keydown', e => {
 load();
 render();
 
+
+// ---------- Collapsible function groups ----------
+// Tap a group heading to fold it. Groups side by side in one row (wide screens)
+// fold and unfold together; on a phone, where they are stacked, each folds alone.
+// The choice is remembered; on a phone only Trigonometry starts open so the
+// pinned number pad leaves room to scroll.
+(() => {
+  const KEY = 'kalk-groups';
+  const groups = [...document.querySelectorAll('.functions .group')];
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem(KEY)); } catch { /* storage unavailable */ }
+  const phone = window.matchMedia('(max-width: 759px)').matches;
+  const apply = (g, isOpen) => {
+    g.classList.toggle('collapsed', !isOpen);
+    g.querySelector('.group-toggle').setAttribute('aria-expanded', String(isOpen));
+  };
+  const store = () => {
+    try { localStorage.setItem(KEY, JSON.stringify(groups.map(x => !x.classList.contains('collapsed')))); } catch { /* storage unavailable */ }
+  };
+  // Groups whose tops line up are in the same row of the grid
+  const rowOf = g => groups.filter(x => Math.abs(x.getBoundingClientRect().top - g.getBoundingClientRect().top) < 4);
+
+  groups.forEach((g, i) => apply(g, saved && typeof saved[i] === 'boolean' ? saved[i] : (!phone || i === 0)));
+  // A row that was saved half open (e.g. after using the phone layout) opens fully
+  for (const g of groups) {
+    const row = rowOf(g);
+    if (row.length > 1 && row.some(x => !x.classList.contains('collapsed'))) row.forEach(x => apply(x, true));
+  }
+
+  for (const g of groups) {
+    g.querySelector('.group-toggle').addEventListener('click', () => {
+      const open = g.classList.contains('collapsed');
+      const row = rowOf(g); // measure before anything changes size
+      row.forEach(x => apply(x, open));
+      store();
+    });
+  }
+})();

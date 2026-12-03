@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Island Map</title>
+  <meta name="description" content="Generate a topographic map of an ideal island: contours, rivers, vegetation, names, frame and legend on an A3 sheet.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%232f8f6b'/><path d='M7 20c3-9 7-12 10-9s5 1 8 6c-2 4-6 6-10 5s-6 0-8-2z' fill='white'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="island.css">
+</head>
+<body>
+  <main class="app island-app">
+    <header class="page-head">
+      <h1>Island Map</h1>
+      <nav class="tabs">
+        <a href="index.html">Calculator</a>
+        <a href="coords.html">Coordinates</a>
+        <a href="stars.html">Star map</a>
+        <a href="sun.html">Sun</a>
+        <a href="island.html" aria-current="page">Island</a>
+        <a href="flashcards.html">Flashcards</a>
+      </nav>
+    </header>
+
+    <div class="island-layout">
+      <aside class="side">
+        <details class="card" open>
+          <summary>Island</summary>
+          <div class="fields">
+            <label class="wide">Seed
+              <span class="inline">
+                <input id="g-seed" inputmode="numeric" autocomplete="off">
+                <button type="button" class="small icon-btn" id="g-dice" title="Random seed">⚄</button>
+              </span>
+            </label>
+            <label>Shape
+              <select id="g-shape">
+                <option value="random">Random</option>
+                <option value="round">Round</option>
+                <option value="long">Long, bent</option>
+                <option value="lobes">Two or three lobes</option>
+                <option value="crescent">Crescent with a big bay</option>
+                <option value="branched">Branched, peninsulas</option>
+              </select>
+            </label>
+            <label>Settlements <output id="o-towns"></output>
+              <input type="range" id="g-towns" min="0" max="5" step="1" value="4">
+            </label>
+            <label>Highest point <output id="o-maxH"></output>
+              <input type="range" id="g-maxH" min="600" max="1000" step="10" value="850">
+            </label>
+            <label>Island size <output id="o-land"></output>
+              <input type="range" id="g-land" min="50" max="75" step="1" value="54">
+            </label>
+            <label>Coastline detail <output id="o-coast"></output>
+              <input type="range" id="g-coast" min="0" max="100" step="5" value="60">
+            </label>
+            <label>Ruggedness <output id="o-rugged"></output>
+              <input type="range" id="g-rugged" min="0" max="100" step="5" value="50">
+            </label>
+            <label>Lowland side
+              <select id="g-lowland">
+                <option value="-1">Random</option>
+                <option value="90">North</option>
+                <option value="45">North-east</option>
+                <option value="0">East</option>
+                <option value="315">South-east</option>
+                <option value="270">South</option>
+                <option value="225">South-west</option>
+                <option value="180">West</option>
+                <option value="135">North-west</option>
+              </select>
+            </label>
+            <label>Lakes
+              <select id="g-lakes">
+                <option>0</option><option>1</option><option selected>2</option><option>3</option><option>4</option>
+              </select>
+            </label>
+          </div>
+          <button type="button" class="primary" id="g-generate">Generate island</button>
+          <button type="button" class="small wide-btn" id="g-settle">New settlements and roads</button>
+          <p class="hint">Generating replaces the terrain, vegetation, settlements, roads and automatic names. Undo (Ctrl+Z) brings the old island back.</p>
+        </details>
+
+        <details class="card" id="props-card" open>
+          <summary>Selected</summary>
+          <div id="props"><p class="hint">Nothing selected. Use the Select tool and click a name, symbol, road or building.</p></div>
+        </details>
+
+        <details class="card" open>
+          <summary>Water and relief</summary>
+          <div class="fields">
+            <label>River density <output id="o-density"></output>
+              <input type="range" id="h-density" min="1" max="10" step="1" value="5">
+            </label>
+            <label>Valley cut <output id="o-carve"></output>
+              <input type="range" id="h-carve" min="0" max="100" step="10" value="70">
+            </label>
+            <label>Contour interval
+              <select id="c-interval">
+                <option value="auto">Automatic</option>
+                <option>20</option><option>25</option><option>40</option><option>50</option><option>100</option>
+              </select>
+            </label>
+            <label>Index contour every
+              <select id="c-index">
+                <option value="auto">Automatic</option>
+                <option>4</option><option>5</option>
+              </select>
+            </label>
+            <label>Contour numbers <output id="o-numbers"></output>
+              <input type="range" id="c-numbers" min="10" max="25" step="1" value="18">
+            </label>
+            <label>Spot heights <output id="o-spots"></output>
+              <input type="range" id="c-spots" min="3" max="10" step="1" value="7">
+            </label>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="small" id="c-replace">Re-place contour numbers</button>
+            <button type="button" class="small" id="c-respot">Re-place spot heights</button>
+            <button type="button" class="small" id="v-regen">Regrow vegetation</button>
+            <button type="button" class="small" id="n-auto">Auto names</button>
+          </div>
+        </details>
+
+        <details class="card">
+          <summary>Map sheet</summary>
+          <div class="fields">
+            <label class="wide">Island name
+              <span class="inline">
+                <input id="s-name" autocomplete="off">
+                <button type="button" class="small icon-btn" id="s-name-dice" title="New name">⚄</button>
+              </span>
+            </label>
+            <label>Central meridian n <output id="o-merid"></output>
+              <input type="number" id="s-n" min="-29" max="28" step="1" value="0">
+            </label>
+            <label>Map text
+              <select id="s-lang">
+                <option value="cs">Čeština</option>
+                <option value="en">English</option>
+              </select>
+            </label>
+            <label class="wide">Author
+              <input id="s-author" autocomplete="off" placeholder="Name Surname">
+            </label>
+            <label class="wide">Note under the author
+              <input id="s-note" autocomplete="off" placeholder="Course, school, year">
+            </label>
+          </div>
+          <p class="hint">λ = 3° + 6° · n, −30 &lt; n &lt; 29. The map field is 200 × 200 mm = 20 × 20 km, 10 cm = 0°05′24″.</p>
+        </details>
+
+        <details class="card">
+          <summary>Layers</summary>
+          <div class="layers" id="layers"></div>
+        </details>
+
+        <details class="card" open>
+          <summary>Assignment check</summary>
+          <ul class="checks" id="checks"></ul>
+        </details>
+
+        <details class="card" open>
+          <summary>File</summary>
+          <div class="btn-row">
+            <button type="button" class="small" id="f-svg">Export SVG</button>
+            <button type="button" class="small" id="f-png">Export PNG 300 dpi</button>
+            <button type="button" class="small" id="f-print">Print A3</button>
+            <button type="button" class="small" id="f-save">Save project</button>
+            <button type="button" class="small" id="f-open">Open project</button>
+            <input type="file" id="f-file" accept=".json,application/json" hidden>
+          </div>
+          <p class="hint">Your work is also kept in this browser automatically.</p>
+        </details>
+      </aside>
+
+      <section class="stage">
+        <div class="toolbar-island">
+          <div class="tools" id="tools" role="toolbar" aria-label="Tools"></div>
+          <div class="tool-opts" id="tool-opts"></div>
+          <div class="view-btns">
+            <button type="button" class="small icon-btn" id="v-undo" title="Undo (Ctrl+Z)">↶</button>
+            <button type="button" class="small icon-btn" id="v-redo" title="Redo (Ctrl+Y)">↷</button>
+            <button type="button" class="small icon-btn" id="v-out" title="Zoom out">−</button>
+            <button type="button" class="small icon-btn" id="v-in" title="Zoom in">+</button>
+            <button type="button" class="small" id="v-fit-map" title="Zoom to the map field">Map</button>
+            <button type="button" class="small" id="v-fit" title="Show the whole sheet">Sheet</button>
+          </div>
+        </div>
+        <div class="viewport" id="viewport">
+          <svg id="sheet" xmlns="http://www.w3.org/2000/svg" data-no-i18n></svg>
+          <div class="status-line" id="status"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div id="print-root" data-no-i18n></div>
+
+  <script src="i18n.js"></script>
+  <script src="island-core.js"></script>
+  <script src="island.js"></script>
+</body>
+</html>
