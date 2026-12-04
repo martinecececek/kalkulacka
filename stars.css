@@ -13,7 +13,7 @@
 
 /* As large as fits: full column width, but never taller than the window. */
 .canvas-wrap, .map-tools {
-  width: min(100%, calc(100vh - 140px));
+  width: min(100%, calc(100vh - 140px - var(--bar-h, 0px) + 12px));
   min-width: min(100%, 340px);
   margin: 0 auto;
 }

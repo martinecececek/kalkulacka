@@ -74,7 +74,7 @@ body {
 .app {
   max-width: 860px;
   margin: 0 auto;
-  padding: 32px 16px 40px;
+  padding: 20px 16px 40px;
 }
 
 h1 {
@@ -94,30 +94,166 @@ h1 {
 }
 .page-head h1 { margin: 0; }
 
-.tabs {
-  display: inline-flex;
-  max-width: 100%;
-  overflow-x: auto;
-  scrollbar-width: none;
-  padding: 3px;
-  border-radius: 10px;
-  background: var(--key);
+/* ---------- Site bar and navigation (built by nav.js) ---------- */
+:root { --bar-h: 56px; }
+.site-bar {
+  position: relative;
+  z-index: 50;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
 }
-.tabs a {
+.site-bar-inner {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: var(--bar-h);
+  max-width: 1500px;
+  margin: 0 auto;
+  padding: 0 16px;
+}
+.site-bar svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
   flex: none;
-  padding: 6px 14px;
-  border-radius: 8px;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--muted);
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -.01em;
   text-decoration: none;
 }
-.tabs a:hover { color: var(--text); }
-.tabs a[aria-current="page"] {
-  background: var(--surface);
-  color: var(--text);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, .15);
+.brand-logo {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: var(--accent);
+  color: #fff;
 }
+.brand-logo svg { width: 17px; height: 17px; }
+
+.site-nav { display: flex; align-items: center; gap: 4px; margin: 0 auto; }
+.nav-group { display: flex; align-items: center; gap: 2px; }
+.nav-group + .nav-group { margin-left: 6px; padding-left: 10px; border-left: 1px solid var(--border); }
+.site-nav a {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 9px;
+  color: var(--muted);
+  font-size: 13.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: background .15s, color .15s;
+}
+.site-nav a:hover { background: var(--key); color: var(--text); }
+.site-nav a[aria-current="page"] { background: var(--op); color: var(--op-text); }
+
+.site-tools { display: flex; align-items: center; gap: 8px; flex: none; margin-left: auto; }
+.site-nav + .site-tools { margin-left: 0; }
+.lang-switch { flex: none; }
+.lang-switch button { height: 28px; padding: 0 10px; font-size: 12px; }
+
+.menu-btn {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 9px;
+  background: var(--key);
+  color: var(--text);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.menu-btn:hover { background: var(--key-hover); }
+.site-bar.menu-open .menu-btn { background: var(--op); color: var(--op-text); }
+
+.site-menu {
+  position: absolute;
+  top: 100%;
+  right: 12px;
+  z-index: 2;
+  width: min(420px, calc(100vw - 24px));
+  max-height: calc(100vh - var(--bar-h) - 16px);
+  margin-top: 6px;
+  padding: 8px;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  animation: menu-in .18s ease-out;
+}
+@keyframes menu-in { from { opacity: 0; transform: translateY(-6px); } }
+.menu-group + .menu-group { margin-top: 4px; padding-top: 4px; border-top: 1px solid var(--border); }
+.menu-group h2 {
+  margin: 6px 10px 4px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+.site-menu a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  color: var(--text);
+  text-decoration: none;
+}
+.site-menu a:hover, .site-menu a:focus-visible { background: var(--key); outline: none; }
+.site-menu a[aria-current="page"] { background: var(--op); }
+.menu-icon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  border-radius: 10px;
+  background: var(--key);
+  color: var(--accent);
+}
+.site-menu a[aria-current="page"] .menu-icon { background: var(--accent); color: #fff; }
+.menu-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.menu-text b { font-size: 14px; font-weight: 600; }
+.menu-text small { color: var(--muted); font-size: 12px; line-height: 1.35; }
+.menu-backdrop { position: fixed; inset: var(--bar-h) 0 0; z-index: 1; background: rgba(0, 0, 0, .25); }
+
+@media (max-width: 1079px) {
+  .site-nav { display: none; }
+  .site-nav + .site-tools { margin-left: auto; }
+  .menu-btn { display: flex; }
+}
+@media (max-width: 520px) {
+  :root { --bar-h: 52px; }
+  .site-bar-inner { gap: 10px; padding: 0 12px; }
+  .brand-name { display: none; }
+  .site-menu { right: 8px; width: calc(100vw - 16px); }
+}
+
+/* Page title with icon and short description */
+.page-title { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px; min-width: 0; }
+.page-icon {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  flex: none;
+  border-radius: 10px;
+  background: var(--op);
+  color: var(--op-text);
+}
+.page-icon svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.page-desc { margin: 0; color: var(--muted); font-size: 13px; }
+@media (max-width: 640px) { .page-desc { flex-basis: 100%; padding-left: 46px; margin-top: -6px; } }
 
 /* ---------- Display ---------- */
 .display {
@@ -433,7 +569,7 @@ button.toggle.active { background: var(--accent); color: #fff; }
 }
 
 @media (max-width: 520px) {
-  .app { padding-top: 20px; }
+  .app { padding-top: 14px; }
   .functions { grid-template-columns: 1fr; }
   .result { font-size: 32px; }
   .pad button { height: 50px; }
@@ -459,12 +595,3 @@ kbd {
   .help { display: none; }
 }
 
-/* ---------- Language switch (added by i18n.js) ---------- */
-.page-head .tabs { margin-left: auto; }
-.lang-switch { flex: none; }
-.lang-switch button { height: 28px; padding: 0 10px; font-size: 12px; }
-@media (max-width: 520px) {
-  .page-head h1 { flex: 1; }
-  .page-head .tabs { order: 3; margin-left: 0; width: 100%; }
-  .tabs a { flex: 1 0 auto; padding: 6px 8px; font-size: 12px; text-align: center; }
-}

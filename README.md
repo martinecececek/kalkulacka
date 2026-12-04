@@ -3,6 +3,8 @@
 A scientific calculator in plain HTML, CSS and JavaScript with a clean, responsive web layout.
 No build step and no dependencies.
 
+Every page shares one top bar from `nav.js`: the pages are grouped (Calculate: calculator, coordinates · Sky: star map, Sun · Learn: island map, flashcards), with the CZ / EN switch on the right. On narrower screens the pages move into a menu with a short description of each. To add a page, add it to the `NAV` list in `nav.js`.
+
 ## Features
 
 - Trigonometry: sin, cos, tan and their inverses, plus hyperbolic functions (`hyp`), in DEG / RAD / GRA
@@ -65,7 +67,9 @@ A generator and editor for a topographic map of an ideal island on the equator (
 - Load a JSON or CSV file (choose it, drop it on the page or paste the text) and turn it into a deck of flashcards
 - CSV with commas, semicolons or tabs, quoted cells and an optional header row; JSON as a list of objects, a list of pairs, an object of term → definition, or an object holding such a list
 - Pick which column is the front, the back and an optional hint, with a live preview; common column names (front/back, question/answer, term/definition, otázka/odpověď, pojem/význam…) are recognised
-- Study by flipping cards or by typing the answer (capitals, accents and small typos are forgiven; several answers can be separated by `;` `/` `,`), mark "know it" / "still learning", then repeat only the cards you missed
+- **Lessons** (`flashcards-lesson.js`, the default study mode): a learning path with one unit per theme, split into small lessons that unlock in order: a lesson has to be mastered (every card learned) before the next one opens, so it is repeated until then; a card goes up at most one level per lesson, so even a perfect lesson is played at least twice. The ring around a lesson is cut into one slice per run it needs; a slice fills each time you finish it. A lesson is about 10 quick exercises (multiple choice both ways, typing the term, matching pairs) with a check / continue bar. Mistakes are collected during the lesson and corrected in a round of their own at the end; mistakes that were never corrected (e.g. the lesson was left early) are kept for "Practise mistakes". Each card has a level 0–5 that rises as you answer it right. XP, a daily goal, a day streak, sounds (can be muted) and a results screen with accuracy and time
+- Playful extras (`flashcards-fun.js`): Glóbík, an animated planet mascot that reads the questions and reacts to answers, player levels from XP, 16 badges with pop-up announcements, a treasure chest at the end of every unit (bonus XP once all its lessons are mastered), +XP fly-ups, rising combo sounds, unlock animations and phone vibration. Animations are skipped when the system asks for reduced motion
+- Study by flipping cards or by typing the answer (capitals, accents, punctuation, word order, text in brackets and small typos including swapped letters are forgiven; leaving out a word of a longer term counts as a slip; a typed answer judged wrong can be overruled with "I was right"; several answers can be separated by `;` `/` `,`), mark "know it" / "still learning", then repeat only the cards you missed
 - Optional theme for every card: from a theme column (theme, topic, category, téma, okruh…), one theme for the whole file, or edited later in the card list (one card or all cards shown at once); study one theme at a time
 - Shuffle, show the back first, study only unknown cards, browse and search all cards; keyboard shortcuts and swiping on phones
 - Built-in decks from `flashcards-decks.js` (KGEO B107: 432 cards, 24 themes; KGEO B103: 226 cards, 15 themes) appear automatically; when that file changes the decks update and progress is kept; deleted built-in decks can be restored

@@ -16,18 +16,11 @@
   <main class="app wide">
     <header class="page-head">
       <h1>Flashcards</h1>
-      <nav class="tabs">
-        <a href="index.html">Calculator</a>
-        <a href="coords.html">Coordinates</a>
-        <a href="stars.html">Star map</a>
-        <a href="sun.html">Sun</a>
-        <a href="island.html">Island</a>
-        <a href="flashcards.html" aria-current="page">Flashcards</a>
-      </nav>
     </header>
 
     <!-- Library: load data, set up a deck, list of decks -->
     <div id="library">
+      <div class="fc-stats" id="fc-stats" hidden data-no-i18n></div>
       <div class="lib-grid">
         <section class="card">
           <h2>Load data</h2>
@@ -101,6 +94,7 @@ kóta;spot height;;výškopis</pre>
         <button type="button" class="small" id="back">← Decks</button>
         <h2 class="deck-title" id="study-title" data-no-i18n></h2>
         <div class="segmented" role="group" aria-label="Study mode">
+          <button type="button" data-mode="lesson">Lessons</button>
           <button type="button" data-mode="flip" class="active">Flip</button>
           <button type="button" data-mode="type">Typing</button>
           <button type="button" data-mode="list">All cards</button>
@@ -122,6 +116,8 @@ kóta;spot height;;výškopis</pre>
         <span id="again-wrap"><span class="dot again"></span><span id="count-again"></span></span>
         <span class="streak" id="streak" hidden data-no-i18n></span>
       </div>
+
+      <section class="path-view" id="path" hidden data-no-i18n></section>
 
       <section class="stage" id="stage">
         <div class="flash" id="flash" tabindex="0" role="button" aria-label="Flip the card">
@@ -178,8 +174,31 @@ kóta;spot height;;výškopis</pre>
     </div>
   </main>
 
+  <!-- Lesson screen (flashcards-lesson.js) -->
+  <div class="lesson" id="lesson" hidden data-no-i18n role="dialog" aria-modal="true" aria-labelledby="lesson-title">
+    <div class="lesson-top">
+      <button type="button" class="lesson-icon-btn" id="lesson-close" aria-label="End lesson">✕</button>
+      <div class="lesson-progress" aria-hidden="true"><div class="lesson-bar" id="lesson-bar"></div></div>
+      <span class="lesson-fix" id="lesson-fix" hidden></span>
+      <span class="lesson-combo" id="lesson-combo" hidden></span>
+      <button type="button" class="lesson-icon-btn" id="lesson-sound" aria-pressed="true" aria-label="Sound">🔊</button>
+    </div>
+    <p class="lesson-title" id="lesson-title"></p>
+    <div class="lesson-body" id="lesson-body"></div>
+    <div class="lesson-foot" id="lesson-foot">
+      <div class="lesson-foot-inner">
+        <div class="lesson-feedback" id="lesson-feedback" aria-live="polite"></div>
+        <button type="button" class="lesson-skip" id="lesson-skip">I don't know</button>
+        <button type="button" class="lesson-check" id="lesson-check" disabled>Check</button>
+      </div>
+    </div>
+  </div>
+
   <script src="i18n.js"></script>
+  <script src="nav.js"></script>
   <script src="flashcards-decks.js"></script>
   <script src="flashcards.js"></script>
+  <script src="flashcards-fun.js"></script>
+  <script src="flashcards-lesson.js"></script>
 </body>
 </html>

@@ -19,6 +19,7 @@
     } catch { /* storage unavailable or broken */ }
     return { decks: [], removed: [], opts: { shuffle: true, reverse: false, unknown: false, mode: 'flip' } };
   })();
+  if (!store.opts.lessonsIntro) { store.opts.mode = 'lesson'; store.opts.lessonsIntro = true; }
   function save() {
     try { localStorage.setItem(KEY, JSON.stringify(store)); } catch { showError(t('Could not save: the browser storage is full.')); }
   }
@@ -44,8 +45,11 @@
         changed = true;
       } else if (d.sig !== sig) {
         const known = new Set(d.known.map(i => d.cards[i] && d.cards[i].f).filter(Boolean));
+        const lv = new Map(Object.entries(d.srs || {}).filter(([i]) => d.cards[i]).map(([i, v]) => [d.cards[i].f, v]));
         d.cards = b.cards.map(c => ({ ...c }));
         d.known = d.cards.map((c, i) => (known.has(c.f) ? i : -1)).filter(i => i >= 0);
+        d.srs = {};
+        d.cards.forEach((c, i) => { if (lv.has(c.f)) d.srs[i] = lv.get(c.f); });
         d.sig = sig;
         changed = true;
       }
@@ -60,6 +64,9 @@
     card: { en: ['card', 'cards'], cs: ['kartička', 'kartičky', 'kartiček'] },
     row: { en: ['row', 'rows'], cs: ['řádek', 'řádky', 'řádků'] },
     theme: { en: ['theme', 'themes'], cs: ['téma', 'témata', 'témat'] },
+    day: { en: ['day', 'days'], cs: ['den', 'dny', 'dní'] },
+    question: { en: ['question', 'questions'], cs: ['otázku', 'otázky', 'otázek'] },
+    round: { en: ['round', 'rounds'], cs: ['kolo', 'kola', 'kol'] },
   };
   function count(n, word) {
     const p = PLURALS[word];
@@ -258,6 +265,7 @@
 
   function renderDecks() {
     $('no-decks').hidden = store.decks.length > 0;
+    if (window.FCLesson) window.FCLesson.renderStats();
     $('restore-builtin').hidden = !(store.removed || []).some(id => (window.BUILTIN_DECKS || []).some(b => b.id === id));
     $('decks').innerHTML = store.decks.map(d => {
       const k = knownCount(d), n = d.cards.length, nt = namedThemes(d).length;
@@ -735,16 +743,20 @@ měřítko 1 : 100 000;1 cm na mapě = 1 km ve skutečnosti;;Zobrazení a měř�
 
   function setMode(mode) {
     settleFly();
+    if (mode === 'lesson' && !window.FCLesson) mode = 'flip';
     opts.mode = mode;
     save();
     for (const b of document.querySelectorAll('[data-mode]')) b.classList.toggle('active', b.dataset.mode === mode);
-    const list = mode === 'list';
+    const list = mode === 'list', lesson = mode === 'lesson';
     $('list').hidden = !list;
-    $('stage').hidden = list;
-    document.querySelector('.progress').hidden = list;
-    document.querySelector('.counts').hidden = list;
+    $('path').hidden = !lesson;
+    $('stage').hidden = list || lesson;
+    document.querySelector('.study-opts').hidden = lesson;
+    document.querySelector('.progress').hidden = list || lesson;
+    document.querySelector('.counts').hidden = list || lesson;
     for (const id of ['opt-shuffle', 'opt-unknown']) $(id).hidden = list;
     $('restart').hidden = list;
+    if (lesson) { window.FCLesson.renderPath(deck); return; }
     if (list) { renderList(); return; }
     const done = !$('summary').hidden;
     toggleStageParts(!done);
@@ -753,22 +765,42 @@ měřítko 1 : 100 000;1 cm na mapě = 1 km ve skutečnosti;;Zobrazení a měř�
 
   // ---------- Type the answer ----------
   const simple = s => norm(s).replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+  // Damerau–Levenshtein distance: a swapped pair of letters counts as one mistake
   function distance(a, b) {
     const m = a.length, n = b.length;
     const d = Array.from({ length: m + 1 }, (_, i) => [i, ...Array(n).fill(0)]);
     for (let j = 1; j <= n; j++) d[0][j] = j;
     for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++) {
       d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
     }
     return d[m][n];
   }
-  // 'right', 'typo' or 'wrong'. Several accepted answers can be split by ; / , or "or"/"nebo".
+  // How many small mistakes an answer of this length may have
+  const tolerance = n => (n <= 3 ? 0 : n <= 7 ? 1 : n <= 12 ? 2 : 3);
+  const sortWords = s => s.split(' ').sort().join(' ');
+
+  // 'right', 'typo' (accepted with a small slip) or 'wrong'.
+  // Capitals, accents, punctuation, word order and text in brackets do not matter.
+  // Several accepted answers can be split by ; / , | or "or" / "nebo" / "neboli".
+  // Leaving out a word of a longer term is accepted as a slip, as long as the main (longest) word is there.
   function judge(input, answer) {
     const got = simple(input);
     if (!got) return 'wrong';
-    const options = [answer, ...answer.split(/\s*[;/|,]\s*|\s+(?:or|nebo)\s+/i)].map(simple).filter(Boolean);
-    if (options.includes(got)) return 'right';
-    if (options.some(o => o.length >= 5 && distance(o, got) <= (o.length > 12 ? 2 : 1))) return 'typo';
+    const noBrackets = x => x.replace(/\([^)]*\)|\[[^\]]*\]/g, ' ');
+    const parts = [answer, ...answer.split(/\s*[;/|,]\s*|\s+(?:or|nebo|neboli)\s+/i)];
+    const options = [...new Set(parts.flatMap(o => [o, noBrackets(o)]).map(simple).filter(Boolean))];
+    const gotSorted = sortWords(got);
+    if (options.some(o => o === got || sortWords(o) === gotSorted)) return 'right';
+    if (options.some(o => distance(o, got) <= tolerance(o.length) || distance(sortWords(o), gotSorted) <= tolerance(o.length))) return 'typo';
+    const near = (w, x) => w === x || distance(w, x) <= tolerance(x.length);
+    const gw = got.split(' ');
+    for (const o of options) {
+      const ow = o.split(' ');
+      if (ow.length < 2) continue;
+      const longest = ow.reduce((x, y) => (y.length > x.length ? y : x));
+      if (gw.length * 2 >= ow.length && gw.every(w => ow.some(x => near(w, x))) && gw.some(w => near(w, longest))) return 'typo';
+    }
     return 'wrong';
   }
 
@@ -884,8 +916,13 @@ měřítko 1 : 100 000;1 cm na mapě = 1 km ve skutečnosti;;Zobrazení a měř�
   $('reset-progress').addEventListener('click', () => {
     if (!confirm(t('Forget which cards you know in this deck?'))) return;
     deck.known = [];
+    deck.srs = {};
+    deck.lessonsDone = [];
+    deck.mastered = [];
+    deck.mistakes = [];
     save();
-    if (opts.mode === 'list') renderList();
+    if (opts.mode === 'lesson') window.FCLesson.renderPath(deck);
+    else if (opts.mode === 'list') renderList();
     else { startRound(null); if (queue.length) toggleStageParts(true); }
   });
   $('again-round').addEventListener('click', () => {
@@ -944,6 +981,8 @@ měřítko 1 : 100 000;1 cm na mapě = 1 km ve skutečnosti;;Zobrazení a měř�
 
   document.addEventListener('keydown', e => {
     if (!deck || $('study').hidden || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (window.FCLesson && window.FCLesson.isOpen()) return;
+    if (opts.mode === 'lesson' && e.key !== 'Escape') return;
     const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
     if (e.key === 'Escape') { if (typing) document.activeElement.blur(); else closeStudy(); return; }
     if (typing || opts.mode === 'list' || !$('summary').hidden) return;
@@ -955,6 +994,13 @@ měřítko 1 : 100 000;1 cm na mapě = 1 km ve skutečnosti;;Zobrazení a měř�
     else if (e.key === '2') mark(true);
     else if (e.key === 'ArrowLeft') previous();
   });
+
+  // Helpers for the lessons (flashcards-lesson.js)
+  window.FC = {
+    store, save, esc, count, shuffle, simple, judge, renderValue,
+    reduced, play, pop, shake, sparks, floatText, confetti,
+    getDeck: () => deck,
+  };
 
   renderDecks();
 })();

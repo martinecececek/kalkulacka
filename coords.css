@@ -116,7 +116,7 @@ input:focus, select:focus, textarea:focus {
   background: radial-gradient(ellipse at 50% 45%, var(--surface), var(--display) 70%);
 }
 @media (min-width: 980px) {
-  .globe-wrap { height: max(560px, calc(100vh - 110px)); max-height: 980px; }
+  .globe-wrap { height: max(560px, calc(100vh - 110px - var(--bar-h, 0px) + 12px)); max-height: 980px; }
 }
 #globe {
   position: absolute;
