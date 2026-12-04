@@ -726,7 +726,7 @@ měřítko 1 : 100 000;1 cm na mapě = 1 km ve skutečnosti;;Zobrazení a měř�
     if (reduced) { $('ring-num').textContent = pct + ' %'; return; }
     const t0 = performance.now();
     const step = now => {
-      const k = Math.min(1, (now - t0) / 1000), e = 1 - Math.pow(1 - k, 3);
+      const k = Math.min(1, Math.max(0, (now - t0) / 1000)), e = 1 - Math.pow(1 - k, 3);
       $('ring-num').textContent = Math.round(pct * e) + ' %';
       if (k < 1) ringRaf = requestAnimationFrame(step);
     };

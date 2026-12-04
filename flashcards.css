@@ -1237,3 +1237,59 @@ body.in-lesson { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .chest-show, .cs-chest, .chest-show * { animation: none !important; transition: none !important; }
 }
+
+/* ---------- New terms: explanation on hover, no penalty ---------- */
+.new-badge { cursor: help; }
+.new-term {
+  position: relative;
+  display: inline-block;
+  border-bottom: 3px dotted #a855f7;
+  cursor: help;
+  outline: none;
+}
+.new-tip {
+  position: absolute;
+  top: calc(100% + 12px);
+  left: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: max-content;
+  max-width: min(380px, 70vw);
+  padding: 10px 14px;
+  border: 2px solid #a855f7;
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.4;
+  text-align: left;
+  box-shadow: var(--shadow);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-6px);
+  transition: opacity .15s, transform .2s;
+}
+.new-tip::before {
+  position: absolute;
+  top: -8px;
+  left: 18px;
+  width: 12px;
+  height: 12px;
+  border-left: 2px solid #a855f7;
+  border-top: 2px solid #a855f7;
+  background: var(--surface);
+  transform: rotate(45deg);
+  content: '';
+}
+.new-tip small { color: #a855f7; font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+.new-tip em { color: var(--muted); font-size: 13px; }
+.new-term:hover .new-tip, .new-term:focus .new-tip, .new-term.show .new-tip { opacity: 1; transform: none; }
+.new-help { margin: -6px 0 0; color: var(--muted); font-size: 13px; }
+.lesson-foot.learn { border-color: transparent; background: color-mix(in srgb, #a855f7 13%, var(--bg)); color: #a855f7; }
+.lesson-foot.learn .lesson-feedback { display: flex; }
+.lesson-foot.learn .lesson-feedback span { color: var(--text); }
+.lesson-foot.learn .lesson-feedback .fb-note { color: #a855f7; }
+.lesson-foot.learn .lesson-check { background: #a855f7; box-shadow: 0 4px 0 #7e3bc4; }

@@ -418,8 +418,11 @@
       ex.correct = ex.options.indexOf(i);
       const texts = ex.options.map(j => d.cards[j][side]);
       const short = texts.every(s => s.length <= 32);
-      h = `<p class="ex-kind">${ex.isNew ? `<span class="new-badge">${esc(t('NEW'))}</span>` : ''}${esc(prompts[ex.dir]())}</p>
-        <div class="ex-speaker">${Fun.mascot('idle', 'lesson-mascot')}<div class="ex-prompt bubble${prompt.length > 60 ? ' long' : ''}">${FC.renderValue(prompt)}</div></div>
+      // a card seen for the first time: hover (or tap) the term to see what it means
+      const tip = ex.isNew ? `<span class="new-tip" role="tooltip"><small>${esc(t('New term'))}</small>${FC.renderValue(c.b)}${c.x ? `<em>${FC.renderValue(c.x)}</em>` : ''}</span>` : '';
+      h = `<p class="ex-kind">${ex.isNew ? `<span class="new-badge" title="${esc(t('This term is new: a mistake does not count, and you can hover over it to see what it means.'))}">${esc(t('NEW'))}</span>` : ''}${esc(prompts[ex.dir]())}</p>
+        <div class="ex-speaker">${Fun.mascot('idle', 'lesson-mascot')}<div class="ex-prompt bubble${prompt.length > 60 ? ' long' : ''}">${ex.isNew ? `<span class="new-term" tabindex="0">${FC.renderValue(prompt)}${tip}</span>` : FC.renderValue(prompt)}</div></div>
+        ${ex.isNew ? `<p class="new-help">${esc(t('Hover over the new term (or tap it) to see what it means.'))}</p>` : ''}
         <div class="options${short ? ' short' : ''}">${texts.map((s, k) => `<button type="button" class="option" data-k="${k}"><kbd>${k + 1}</kbd><span>${FC.renderValue(s)}</span></button>`).join('')}</div>`;
     } else if (ex.type === 'type') {
       h = `<p class="ex-kind">${esc(ex.answerFront ? t('Write the term') : t('Write the answer'))}</p>
@@ -454,6 +457,8 @@
 
   // ---- answering ----
   bodyEl.addEventListener('click', e => {
+    const term = e.target.closest('.new-term');
+    if (term) { term.classList.toggle('show'); return; }
     if (!L || L.state !== 'asking') return;
     const opt = e.target.closest('.option');
     if (opt) {
@@ -532,7 +537,9 @@
       level: level(deck, ex.cards[0]), gained: L.gained.has(ex.cards[0]), known: deck.known.slice(),
       mistakes: (deck.mistakes || []).slice(), failed: !!ex.failed, mistakesCount: L.mistakes, combo: L.combo,
     } : null;
-    if (!ex.failed) grade(deck, ex.cards[0], ok);
+    // first meeting with a card: a wrong answer only shows what it means, nothing is lost
+    const learning = !ok && ex.isNew && !ex.failed && level(deck, ex.cards[0]) < 0;
+    if (!ex.failed && !learning) grade(deck, ex.cards[0], ok);
     save();
     if (ex.type === 'mc') {
       bodyEl.querySelectorAll('.option').forEach((b, k) => {
@@ -546,7 +553,26 @@
       inp.classList.add(ok ? 'right' : 'wrong');
       if (!ok) FC.shake(inp);
     }
+    if (learning) { learnNew(ex); return; }
     finishExercise(ok, typo ? correctText(ex) : null, 1);
+  }
+
+  // A new card answered wrong (or "I don't know"): explain it, no mistake, no lost combo
+  function learnNew(ex) {
+    L.state = 'answered';
+    ex.failed = true; // no XP for it, but it is not repeated either: the card comes up again later
+    L.done++;
+    sound('tap');
+    react('think');
+    const c = deck.cards[ex.cards[0]];
+    setFoot('learn', `<b>${esc(t('New term'))}</b><span>${esc(c.f)} = ${FC.renderValue(c.b)}</span>`
+      + (c.x ? `<span class="fb-hint">${FC.renderValue(c.x)}</span>` : '')
+      + `<span class="fb-note">${esc(t("No problem, you're just learning it."))}</span>`);
+    checkBtn.hidden = false;
+    checkBtn.disabled = false;
+    checkBtn.textContent = t('Continue');
+    checkBtn.focus({ preventScroll: true });
+    updateTop();
   }
 
   const PRAISE = ['Great!', 'Excellent!', 'Nice!', 'Correct!', 'Well done!'];
@@ -799,7 +825,7 @@
     const fin = () => els.forEach(el => { el.textContent = (el.closest('.xp') ? '+' : '') + el.dataset.count + (el.dataset.suffix || ''); });
     if (FC.reduced) { fin(); return; }
     const step = now => {
-      const k = Math.min(1, (now - t0) / 900), e = 1 - Math.pow(1 - k, 3);
+      const k = Math.min(1, Math.max(0, (now - t0) / 900)), e = 1 - Math.pow(1 - k, 3);
       els.forEach(el => { el.textContent = (el.closest('.xp') ? '+' : '') + Math.round(el.dataset.count * e) + (el.dataset.suffix || ''); });
       if (k < 1 && L && L.state === 'finished') requestAnimationFrame(step);
     };
