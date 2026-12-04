@@ -50,15 +50,16 @@
             <summary>What data works?</summary>
             <div class="format-help">
               <p data-i18n-html="fc-csv"><b>CSV</b>: one card per row. Commas, semicolons or tabs between columns. A header row is optional.</p>
-              <pre data-no-i18n>front;back;hint
-vrstevnice;contour line;brown
-kóta;spot height;</pre>
+              <pre data-no-i18n>front;back;hint;theme
+vrstevnice;contour line;brown;výškopis
+kóta;spot height;;výškopis</pre>
               <p data-i18n-html="fc-json"><b>JSON</b>: a list of objects, a list of pairs, or an object of term → definition.</p>
               <pre data-no-i18n>[
-  { "front": "vrstevnice", "back": "contour line" },
-  { "front": "kóta", "back": "spot height" }
+  { "front": "vrstevnice", "back": "contour line", "theme": "výškopis" },
+  { "front": "kóta", "back": "spot height", "theme": "výškopis" }
 ]
 { "vrstevnice": "contour line", "kóta": "spot height" }</pre>
+              <p data-i18n-html="fc-theme">Add a <b>theme</b> column (theme, topic, category, téma, okruh…) and you can study one theme at a time.</p>
               <p>A cell with an image link (.png, .jpg, .svg…) shows the picture. Line breaks are kept.</p>
             </div>
           </details>
@@ -71,6 +72,8 @@ kóta;spot height;</pre>
             <label>Front <select id="col-front"></select></label>
             <label>Back <select id="col-back"></select></label>
             <label>Hint (optional) <select id="col-extra"></select></label>
+            <label>Theme (optional) <select id="col-theme"></select></label>
+            <label class="wide2">Theme for cards without one <input id="deck-theme" autocomplete="off" placeholder="e.g. Geology"></label>
             <label class="check"><input type="checkbox" id="has-header"> First row is a header</label>
           </div>
           <p class="muted small-text" id="setup-info"></p>
@@ -103,18 +106,20 @@ kóta;spot height;</pre>
         </div>
       </div>
       <div class="study-opts">
-        <label class="check"><input type="checkbox" id="opt-shuffle" checked> Shuffle</label>
-        <label class="check"><input type="checkbox" id="opt-reverse"> Back first</label>
-        <label class="check"><input type="checkbox" id="opt-unknown"> Only cards I don't know yet</label>
-        <button type="button" class="small" id="restart">Start again</button>
+        <label class="theme-filter" id="theme-filter" hidden>Theme <select id="opt-theme" data-no-i18n></select></label>
+        <button type="button" class="toggle" id="opt-shuffle" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg><span>Shuffle</span></button>
+        <button type="button" class="toggle" id="opt-reverse" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m17 1 4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg><span>Back first</span></button>
+        <button type="button" class="toggle" id="opt-unknown" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 3H2l8 9.46V19l4 2v-8.54L22 3z"/></svg><span>Only cards I don't know yet</span></button>
+        <button type="button" class="small" id="restart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 4v6h6"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg><span>Start again</span></button>
         <button type="button" class="small" id="reset-progress">Forget progress</button>
       </div>
 
       <div class="progress" aria-hidden="true"><div class="bar" id="bar"></div></div>
       <div class="counts">
         <span id="count-pos"></span>
-        <span><span class="dot ok"></span><span id="count-known"></span></span>
-        <span><span class="dot again"></span><span id="count-again"></span></span>
+        <span id="known-wrap"><span class="dot ok"></span><span id="count-known"></span></span>
+        <span id="again-wrap"><span class="dot again"></span><span id="count-again"></span></span>
+        <span class="streak" id="streak" hidden data-no-i18n></span>
       </div>
 
       <section class="stage" id="stage">
@@ -123,6 +128,7 @@ kóta;spot height;</pre>
             <div class="face front" data-no-i18n><div class="face-body" id="face-front"></div></div>
             <div class="face back" data-no-i18n><div class="face-body" id="face-back"></div><div class="hint" id="face-hint"></div></div>
           </div>
+          <div class="stamp" id="stamp" data-no-i18n></div>
         </div>
 
         <form class="type-box" id="type-box" hidden autocomplete="off">
@@ -143,7 +149,12 @@ kóta;spot height;</pre>
 
         <div class="summary card" id="summary" hidden>
           <h2>Round finished</h2>
-          <p class="big-line" id="summary-text"></p>
+          <div class="ring" aria-hidden="true">
+            <svg viewBox="0 0 120 120"><circle class="ring-bg" cx="60" cy="60" r="52"/><circle class="ring-fg" id="ring-fg" cx="60" cy="60" r="52"/></svg>
+            <div class="ring-num" id="ring-num" data-no-i18n>0%</div>
+          </div>
+          <p class="big-line" id="summary-msg" data-no-i18n></p>
+          <p class="muted" id="summary-text"></p>
           <div class="btn-row">
             <button type="button" class="primary" id="again-round">Repeat the cards I didn't know</button>
             <button type="button" class="small" id="full-round">Go through all cards again</button>
@@ -153,6 +164,12 @@ kóta;spot height;</pre>
 
       <section class="card list-card" id="list" hidden>
         <input class="search" id="search" placeholder="Search cards" autocomplete="off">
+        <form class="bulk" id="bulk" autocomplete="off">
+          <input id="bulk-theme" list="theme-list" placeholder="Theme for all the cards shown">
+          <button type="submit" class="small" id="bulk-set">Set theme</button>
+          <span class="muted small-text" id="bulk-info"></span>
+        </form>
+        <datalist id="theme-list" data-no-i18n></datalist>
         <div class="list-wrap" data-no-i18n>
           <table class="cards-table" id="cards-table"></table>
         </div>

@@ -66,6 +66,7 @@ A generator and editor for a topographic map of an ideal island on the equator (
 - CSV with commas, semicolons or tabs, quoted cells and an optional header row; JSON as a list of objects, a list of pairs, an object of term → definition, or an object holding such a list
 - Pick which column is the front, the back and an optional hint, with a live preview; common column names (front/back, question/answer, term/definition, otázka/odpověď, pojem/význam…) are recognised
 - Study by flipping cards or by typing the answer (capitals, accents and small typos are forgiven; several answers can be separated by `;` `/` `,`), mark "know it" / "still learning", then repeat only the cards you missed
+- Optional theme for every card: from a theme column (theme, topic, category, téma, okruh…), one theme for the whole file, or edited later in the card list (one card or all cards shown at once); study one theme at a time
 - Shuffle, show the back first, study only unknown cards, browse and search all cards; keyboard shortcuts and swiping on phones
 - Decks and progress are kept in the browser; export a deck back to JSON or CSV; image links in cells show the picture
 
