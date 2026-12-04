@@ -537,6 +537,8 @@ const CS = {
   'Chest opened': 'Truhla otevřena',
   'Master every lesson in this unit to open the chest': 'Truhla se otevře, až zvládnete všechny lekce v okruhu',
   'Treasure!': 'Poklad!',
+  'Collect': 'Vyzvednout',
+  'Master the lessons above to open the chest': 'Truhla se otevře, až zvládnete lekce nad ní',
   'Level {n}': 'Úroveň {n}',
   'New level: {n}!': 'Nová úroveň: {n}!',
   'Keep it up!': 'Jen tak dál!',

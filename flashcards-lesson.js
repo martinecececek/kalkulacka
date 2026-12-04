@@ -130,7 +130,7 @@
   // ---------- Path ----------
   const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8-6.2-3.2-6.2 3.2L7 14.2 2 9.3l6.9-1z"/></svg>';
   const CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 10 17l9-10"/></svg>';
-  const CHEST = '<svg viewBox="0 0 64 56" aria-hidden="true"><g class="ch-lid"><path d="M6 23v-7A10 10 0 0 1 16 6h32a10 10 0 0 1 10 10v7z"/></g><rect class="ch-box" x="6" y="23" width="52" height="28" rx="4"/><rect class="ch-band" x="6" y="23" width="52" height="6"/><rect class="ch-lock" x="27" y="20" width="10" height="13" rx="2"/></svg>';
+  const CHEST = '<svg viewBox="0 0 64 56" aria-hidden="true"><g class="ch-lid"><path d="M6 23v-7A10 10 0 0 1 16 6h32a10 10 0 0 1 10 10v7z"/></g><rect class="ch-box" x="6" y="23" width="52" height="28" rx="4"/><rect class="ch-band" x="6" y="23" width="52" height="6"/><ellipse class="ch-glow" cx="32" cy="24" rx="22" ry="6"/><rect class="ch-lock" x="27" y="20" width="10" height="13" rx="2"/></svg>';
   const BOLT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>';
   const LOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
   let deck = null;
@@ -176,7 +176,9 @@
             : `<button type="button" class="unit-review" data-review="${ui}">${esc(t('Practise'))}</button>`}
         </header>
         <div class="unit-path">`;
-      let unitAll = true;
+      // the treasure chest sits in the middle of the unit and opens once the lessons above it are mastered
+      const chestAfter = Math.max(0, Math.ceil(u.lessons.length / 2) - 1);
+      let allAbove = true;
       u.lessons.forEach((L, li) => {
         const lr = learnedIn(d, L), seen = L.some(i => level(d, i) >= 0), done = lr === L.length;
         const locked = !open;
@@ -186,7 +188,7 @@
         if (isNext) nextLesson = { ui, li };
         if (!locked) reviewPools[ui].push(...L);
         open = complete;
-        if (!complete) unitAll = false;
+        if (!complete) allAbove = false;
         const state = locked ? 'locked' : done ? 'done' : complete ? 'complete' : seen ? 'started' : 'new';
         const x = Math.round(Math.sin(li * 1.25 + ui * 0.7) * 72);
         const left = runsLeft(d, L), ran = runsDone(d, lessonKey(u, li), L);
@@ -198,13 +200,14 @@
               title="${esc(cap(u.name))} · ${esc(t('Lesson {n}', { n: li + 1 }))}${locked ? ` · ${esc(t('Locked'))}` : `${done ? '' : ` · ${esc(t('{rounds} to go', { rounds: FC.count(left, 'round') }))}`} · ${esc(t('{k} of {n} cards learned', { k: lr, n: L.length }))}`}">${locked ? LOCK : complete ? CHECK : STAR}</button>
           </span>
         </div>`;
+        if (li === chestAfter) {
+          const opened = (d.chests || []).includes(u.name);
+          const chestState = opened ? 'opened' : allAbove ? 'ready' : 'locked';
+          body += `<div class="node-wrap chest-wrap" style="--x:0px">
+            <button type="button" class="chest ${chestState}" data-chest="${ui}" title="${esc(chestState === 'locked' ? t('Master the lessons above to open the chest') : chestState === 'ready' ? t('Open the chest!') : t('Chest opened'))}">${CHEST}</button>
+          </div>`;
+        }
       });
-      // treasure chest at the end of the unit: opens once every lesson in it is mastered
-      const opened = (d.chests || []).includes(u.name);
-      const chestState = opened ? 'opened' : unitAll ? 'ready' : 'locked';
-      body += `<div class="node-wrap chest-wrap" style="--x:${Math.round(Math.sin(u.lessons.length * 1.25 + ui * 0.7) * 72)}px">
-          <button type="button" class="chest ${chestState}" data-chest="${ui}" title="${esc(chestState === 'locked' ? t('Master every lesson in this unit to open the chest') : chestState === 'ready' ? t('Open the chest!') : t('Chest opened'))}">${CHEST}</button>
-        </div>`;
       body += '</div></section>';
     });
     const lvl = Fun.levelInfo(s.xp);
@@ -350,11 +353,15 @@
       pendingUnlock = false;
       // the newly unlocked lesson pops open
       setTimeout(() => {
-        next.classList.add('unlocking');
-        const r = next.getBoundingClientRect();
-        if (!FC.reduced) FC.sparks(r.left + r.width / 2, r.top + r.height / 2, ['#f5b40b', '#5b76f0', '#2f9e5b', '#ef4444'], 16, 70);
+        const chest = document.querySelector('.chest.ready');
+        for (const el of [next, chest]) {
+          if (!el) continue;
+          el.classList.add('unlocking');
+          const r = el.getBoundingClientRect();
+          if (!FC.reduced) FC.sparks(r.left + r.width / 2, r.top + r.height / 2, ['#f5b40b', '#5b76f0', '#2f9e5b', '#ef4444'], 16, 70);
+        }
         const m = document.querySelector('.path-mascot');
-        if (m) { Fun.setMood(m, 'cheer'); Fun.say(m, next.classList.contains('chest') ? t('Open the chest!') : t('New lesson unlocked!')); }
+        if (m) { Fun.setMood(m, 'cheer'); Fun.say(m, chest ? t('Open the chest!') : t('New lesson unlocked!')); }
         sound('unlock');
       }, FC.reduced ? 0 : 450);
     }
@@ -885,35 +892,94 @@
     }
     if (e.target.closest('#path-weak')) startLesson(weakCards(deck), t('Practise mistakes'));
   });
+  const CHEST_XP = 20;
+
   function openChest(el, u) {
-    if (el.classList.contains('locked')) { lockedHint(el, t('Master every lesson in this unit to open the chest')); return; }
-    if (el.classList.contains('opened') || el.classList.contains('opening')) { FC.pop(el); return; }
-    el.classList.remove('unlocking');
-    el.classList.add('opening');
-    sound('tap');
-    setTimeout(() => {
-      el.classList.remove('opening', 'ready');
-      el.classList.add('opened');
-      deck.chests = deck.chests || [];
-      if (!deck.chests.includes(u.name)) deck.chests.push(u.name);
-      const st = stats();
-      st.chests++;
-      addXP(20);
-      const fresh = Fun.checkBadges(st, { streak: streakDays() });
-      save();
-      const r = el.getBoundingClientRect();
-      if (!FC.reduced) {
-        FC.sparks(r.left + r.width / 2, r.top + r.height / 3, ['#f5b40b', '#ffd85e', '#ffffff', '#f08c2e'], 26, 110);
-        FC.floatText('+20 XP', r.left + r.width / 2, r.top - 10, 'xp-float big');
-        for (let k = 0; k < 4; k++) setTimeout(() => sound('coin'), k * 90);
-      }
-      sound('done');
-      Fun.buzz([40, 30, 40]);
+    if (el.classList.contains('locked')) { lockedHint(el, t('Master the lessons above to open the chest')); return; }
+    if (el.classList.contains('opened') || document.querySelector('.chest-show')) { FC.pop(el); return; }
+    // the reward is saved straight away, the show follows
+    deck.chests = deck.chests || [];
+    if (!deck.chests.includes(u.name)) deck.chests.push(u.name);
+    const st = stats();
+    st.chests++;
+    addXP(CHEST_XP);
+    const fresh = Fun.checkBadges(st, { streak: streakDays() });
+    save();
+    chestShow(() => {
+      renderPath(deck);
+      renderStats();
+      announceBadges(fresh, 300);
       const m = document.querySelector('.path-mascot');
-      if (m) { Fun.setMood(m, 'cheer'); Fun.say(m, t('Treasure!')); }
-      announceBadges(fresh, 600);
-      setTimeout(() => { renderPath(deck); renderStats(); }, FC.reduced ? 300 : 1600);
-    }, FC.reduced ? 0 : 650);
+      if (m) { Fun.setMood(m, 'happy'); Fun.say(m, t('Treasure!')); }
+    });
+  }
+
+  // Full-screen chest opening: it drops in, wiggles, bursts open with light rays and coins, then the reward
+  function chestShow(onClose) {
+    const ov = document.createElement('div');
+    ov.className = 'chest-show';
+    ov.setAttribute('data-no-i18n', '');
+    ov.setAttribute('role', 'dialog');
+    ov.setAttribute('aria-modal', 'true');
+    ov.innerHTML = `<div class="cs-stage">
+        <div class="cs-rays"></div>
+        <div class="cs-chest">${CHEST}</div>
+        <div class="cs-reward">+${CHEST_XP} XP</div>
+      </div>
+      <p class="cs-title">${esc(t('Treasure!'))}</p>
+      ${Fun.mascot('cheer', 'cs-mascot')}
+      <button type="button" class="cs-ok">${esc(t('Collect'))}</button>`;
+    document.body.append(ov);
+    const timers = [];
+    const later = (fn, ms) => timers.push(setTimeout(fn, FC.reduced ? 0 : ms));
+    let closed = false;
+    const close = () => {
+      if (closed || !ov.classList.contains('reveal')) return;
+      closed = true;
+      timers.forEach(clearTimeout);
+      document.removeEventListener('keydown', onKey, true);
+      ov.classList.add('out');
+      setTimeout(() => { ov.remove(); onClose(); }, FC.reduced ? 0 : 250);
+    };
+    const onKey = e => {
+      e.stopImmediatePropagation();
+      if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') { e.preventDefault(); close(); }
+    };
+    document.addEventListener('keydown', onKey, true);
+    ov.querySelector('.cs-ok').addEventListener('click', close);
+    ov.addEventListener('click', e => { if (e.target === ov) close(); });
+
+    later(() => { ov.classList.add('shake'); sound('tap'); }, 450);
+    later(() => sound('tap'), 800);
+    later(() => sound('tap'), 1100);
+    later(() => {
+      ov.classList.remove('shake');
+      ov.classList.add('open');
+      sound('done');
+      Fun.buzz([40, 30, 60]);
+      if (!FC.reduced) {
+        coinBurst(ov.querySelector('.cs-stage'));
+        const r = ov.querySelector('.cs-chest').getBoundingClientRect();
+        FC.sparks(r.left + r.width / 2, r.top + r.height * 0.35, ['#f5b40b', '#ffd85e', '#ffffff', '#f08c2e'], 28, 150);
+        for (let k = 0; k < 6; k++) setTimeout(() => sound('coin'), 120 + k * 85);
+      }
+    }, 1450);
+    later(() => { ov.classList.add('reveal'); ov.querySelector('.cs-ok').focus({ preventScroll: true }); }, 1850);
+  }
+
+  // Coins flying out of the chest in arcs
+  function coinBurst(stage) {
+    for (let k = 0; k < 16; k++) {
+      const c = document.createElement('span');
+      c.className = 'cs-coin';
+      stage.append(c);
+      const dx = (Math.random() - 0.5) * 380, up = 120 + Math.random() * 120, fall = 140 + Math.random() * 120, spin = (Math.random() - 0.5) * 720;
+      FC.play(c, [
+        { transform: 'translate(-50%, -50%) scale(.3)', opacity: 0 },
+        { transform: `translate(calc(-50% + ${dx * 0.55}px), calc(-50% - ${up}px)) rotate(${spin / 2}deg) scale(1)`, opacity: 1, offset: 0.45 },
+        { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${fall}px)) rotate(${spin}deg) scale(.85)`, opacity: 0 },
+      ], { duration: 1100 + Math.random() * 500, delay: k * 25, easing: 'cubic-bezier(.25,.6,.45,1)', fill: 'backwards' }, () => c.remove());
+    }
   }
 
   function lockedHint(el, text = t('Finish the previous lesson first')) {
