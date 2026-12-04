@@ -68,6 +68,7 @@ A generator and editor for a topographic map of an ideal island on the equator (
 - Study by flipping cards or by typing the answer (capitals, accents and small typos are forgiven; several answers can be separated by `;` `/` `,`), mark "know it" / "still learning", then repeat only the cards you missed
 - Optional theme for every card: from a theme column (theme, topic, category, téma, okruh…), one theme for the whole file, or edited later in the card list (one card or all cards shown at once); study one theme at a time
 - Shuffle, show the back first, study only unknown cards, browse and search all cards; keyboard shortcuts and swiping on phones
+- Built-in decks from `flashcards-decks.js` (KGEO B107: 432 cards, 24 themes; KGEO B103: 226 cards, 15 themes) appear automatically; when that file changes the decks update and progress is kept; deleted built-in decks can be restored
 - Decks and progress are kept in the browser; export a deck back to JSON or CSV; image links in cells show the picture
 
 ## Run locally

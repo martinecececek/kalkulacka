@@ -488,6 +488,8 @@ const CS = {
   'Answer': 'Odpověď',
   'Known': 'Umím',
   'Learning': 'Učím se',
+  'Built-in': 'Vestavěný',
+  'Restore built-in decks': 'Obnovit vestavěné balíčky',
   'Excellent!': 'Výborně!',
   'Well done!': 'Dobrá práce!',
   'Getting there.': 'Už to bude.',

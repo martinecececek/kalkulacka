@@ -15,13 +15,44 @@
   const store = (() => {
     try {
       const d = JSON.parse(localStorage.getItem(KEY));
-      if (d && Array.isArray(d.decks)) return { decks: d.decks, opts: { shuffle: true, reverse: false, unknown: false, mode: 'flip', ...d.opts } };
+      if (d && Array.isArray(d.decks)) return { decks: d.decks, removed: Array.isArray(d.removed) ? d.removed : [], opts: { shuffle: true, reverse: false, unknown: false, mode: 'flip', ...d.opts } };
     } catch { /* storage unavailable or broken */ }
-    return { decks: [], opts: { shuffle: true, reverse: false, unknown: false, mode: 'flip' } };
+    return { decks: [], removed: [], opts: { shuffle: true, reverse: false, unknown: false, mode: 'flip' } };
   })();
   function save() {
     try { localStorage.setItem(KEY, JSON.stringify(store)); } catch { showError(t('Could not save: the browser storage is full.')); }
   }
+
+  // ---------- Built-in decks (flashcards-decks.js) ----------
+  // Added on the first visit. When the file changes, the cards are replaced and
+  // "known" progress is carried over by the card's front text.
+  function signature(cards) {
+    let h = 5381;
+    const s = JSON.stringify(cards);
+    for (let i = 0; i < s.length; i++) h = ((h * 33) ^ s.charCodeAt(i)) >>> 0;
+    return cards.length + ':' + h.toString(36);
+  }
+  function syncBuiltins() {
+    store.removed = store.removed || [];
+    let changed = false;
+    for (const b of window.BUILTIN_DECKS || []) {
+      const sig = signature(b.cards);
+      const d = store.decks.find(x => x.builtin === b.id);
+      if (!d) {
+        if (store.removed.includes(b.id)) continue;
+        store.decks.push({ id: 'builtin-' + b.id, builtin: b.id, sig, name: b.name, cards: b.cards.map(c => ({ ...c })), known: [], created: 0 });
+        changed = true;
+      } else if (d.sig !== sig) {
+        const known = new Set(d.known.map(i => d.cards[i] && d.cards[i].f).filter(Boolean));
+        d.cards = b.cards.map(c => ({ ...c }));
+        d.known = d.cards.map((c, i) => (known.has(c.f) ? i : -1)).filter(i => i >= 0);
+        d.sig = sig;
+        changed = true;
+      }
+    }
+    if (changed) save();
+  }
+  syncBuiltins();
 
   // ---------- Parsing ----------
   // Counts with the right plural form (Czech has three: 1 kartička, 2–4 kartičky, 5+ kartiček)
@@ -227,11 +258,12 @@
 
   function renderDecks() {
     $('no-decks').hidden = store.decks.length > 0;
+    $('restore-builtin').hidden = !(store.removed || []).some(id => (window.BUILTIN_DECKS || []).some(b => b.id === id));
     $('decks').innerHTML = store.decks.map(d => {
       const k = knownCount(d), n = d.cards.length, nt = namedThemes(d).length;
       return `<li class="deck" data-id="${esc(d.id)}">
         <div>
-          <div class="deck-name">${esc(d.name)}</div>
+          <div class="deck-name">${esc(d.name)}${d.builtin ? ` <span class="badge">${esc(t('Built-in'))}</span>` : ''}</div>
           <div class="deck-meta">${esc(count(n, 'card'))} · ${esc(t('{k} known', { k }))}${nt ? ' · ' + esc(count(nt, 'theme')) : ''}</div>
           <div class="deck-bar"><div style="width:${n ? (k / n * 100).toFixed(1) : 0}%"></div></div>
         </div>
@@ -284,6 +316,7 @@
       case 'delete':
         if (confirm(t('Delete the deck "{name}"?', { name: deck.name }))) {
           store.decks = store.decks.filter(d => d !== deck);
+          if (deck.builtin) (store.removed = store.removed || []).push(deck.builtin);
           save(); renderDecks();
         }
         break;
@@ -306,6 +339,7 @@
   // dropping anywhere on the library works too
   document.addEventListener('dragover', e => { if (!$('library').hidden) e.preventDefault(); });
   document.addEventListener('drop', e => { if (!$('library').hidden && !drop.contains(e.target)) { e.preventDefault(); readFile(e.dataTransfer.files[0]); } });
+  $('restore-builtin').addEventListener('click', () => { store.removed = []; syncBuiltins(); renderDecks(); });
   $('paste-load').addEventListener('click', () => loadText($('paste').value, t('Pasted cards')));
 
   const SAMPLE = `pojem;význam;nápověda;téma
