@@ -15,7 +15,8 @@
   const store = (() => {
     try {
       const d = JSON.parse(localStorage.getItem(KEY));
-      if (d && Array.isArray(d.decks)) return { decks: d.decks, removed: Array.isArray(d.removed) ? d.removed : [], opts: { shuffle: true, reverse: false, unknown: false, mode: 'flip', ...d.opts } };
+      // keep everything that was saved (XP, streak, badges live in d.stats), only fill in defaults
+      if (d && Array.isArray(d.decks)) return { ...d, removed: Array.isArray(d.removed) ? d.removed : [], opts: { shuffle: true, reverse: false, unknown: false, mode: 'flip', ...d.opts } };
     } catch { /* storage unavailable or broken */ }
     return { decks: [], removed: [], opts: { shuffle: true, reverse: false, unknown: false, mode: 'flip' } };
   })();
