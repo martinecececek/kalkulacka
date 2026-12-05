@@ -26,7 +26,7 @@
       group: 'Learn',
       items: [
         { href: 'island.html', label: 'Island', desc: 'Topographic map 1 : 100 000 on an A3 sheet', icon: 'island' },
-        { href: 'flashcards.html', label: 'Flashcards', desc: 'Study from JSON or CSV cards', icon: 'cards' },
+        { href: 'flashcards.html', label: 'Geolingo', desc: 'Study from JSON or CSV cards', icon: 'cards' },
       ],
     },
   ];

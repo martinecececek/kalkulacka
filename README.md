@@ -62,7 +62,7 @@ A generator and editor for a topographic map of an ideal island on the equator (
 - The sheet has the frame with minute and 10″ divisions, corner coordinates, the 2 km UTM grid, emphasised equator and central meridian (λ = 3° + 6° · n), title, scale, a legend built from what is on the map, and the author line. Map text in Czech or English
 - An assignment checklist, layers (e.g. print only the names), undo/redo, autosave, project files, SVG/PNG export and A3 printing
 
-## Flashcards page (`flashcards.html`)
+## Geolingo – flashcards page (`flashcards.html`)
 
 - Load a JSON or CSV file (choose it, drop it on the page or paste the text) and turn it into a deck of flashcards
 - CSV with commas, semicolons or tabs, quoted cells and an optional header row; JSON as a list of objects, a list of pairs, an object of term → definition, or an object holding such a list

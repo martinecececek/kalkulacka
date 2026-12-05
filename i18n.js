@@ -409,7 +409,6 @@ const CS = {
   'λ = 3° + 6° · n, −30 < n < 29. The map field is 200 × 200 mm = 20 × 20 km, 10 cm = 0°05′24″.': 'λ = 3° + 6° · n, −30 < n < 29. Mapové pole má 200 × 200 mm = 20 × 20 km, 10 cm = 0°05′24″.',
 
   // Flashcards
-  'Flashcards': 'Kartičky',
   'Load data': 'Načíst data',
   'Choose a JSON or CSV file': 'Vyberte soubor JSON nebo CSV',
   'or drop it here': 'nebo ho sem přetáhněte',
