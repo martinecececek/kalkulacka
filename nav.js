@@ -26,7 +26,7 @@
       group: 'Learn',
       items: [
         { href: 'island.html', label: 'Island', desc: 'Topographic map 1 : 100 000 on an A3 sheet', icon: 'island' },
-        { href: 'flashcards.html', label: 'Geolingo', desc: 'Study from JSON or CSV cards', icon: 'cards' },
+        { href: 'flashcards.html', label: 'Geolingo', desc: 'Study from JSON or CSV cards', icon: 'earth' },
       ],
     },
   ];
@@ -37,6 +37,7 @@
     star: '<path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8-6.2-3.2-6.2 3.2L7 14.2 2 9.3l6.9-1z"/>',
     sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
     island: '<path d="M2 18c2 1.5 4 1.5 6 0s4-1.5 6 0 4 1.5 6 0"/><path d="M5 14c1.5-5 4-8 7-8 2.5 0 4.5 2.5 7 8z"/>',
+    earth: '<circle cx="12" cy="12" r="10"/><path d="M3.2 9.2H7l2 2v2.3l2 2v6.3"/><path d="M8 3.4v2.4l2.4 1.7h2.8l1.6 2h3.4l2.4-2.6"/><path d="M21.7 14.6h-4.5l-1.7 1.9v4.9"/>',
     cards: '<rect x="3" y="6" width="14" height="15" rx="2"/><path d="M7 3h11a3 3 0 0 1 3 3v11"/>',
     menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
     close: '<path d="M6 6l12 12M18 6 6 18"/>',
