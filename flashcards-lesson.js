@@ -18,6 +18,7 @@
   const LESSON_CARDS = 6;   // cards per lesson node
   const LEARNED = 3;        // level from which a card counts as learned
   const MAX_LEVEL = 5;
+  const MAX_RUNS = 4;       // after this many rounds a lesson counts as finished even if not every card is learned
   const PART = 12;          // cards per unit when a deck has no themes
 
   const Fun = window.FCFun;
@@ -103,7 +104,9 @@
   const learnedIn = (d, idx) => idx.filter(i => level(d, i) >= LEARNED).length;
   // Runs of a lesson still needed to master it, if every answer is right:
   // a new card needs 2 runs, a card at level 0–2 needs 3 − level more
-  const runsLeft = (d, idx) => Math.max(0, ...idx.map(i => (level(d, i) < 0 ? 2 : Math.max(0, LEARNED - level(d, i)))));
+  // (never more than MAX_RUNS rounds in total: after that the lesson is finished anyway)
+  const runsLeft = (d, idx, ran = 0) => Math.max(0, Math.min(MAX_RUNS - ran,
+    ...idx.map(i => (level(d, i) < 0 ? 2 : Math.max(0, LEARNED - level(d, i))))));
   const runsDone = (d, key, idx) => Math.max((d.runs || {})[key] || 0, idx.some(i => level(d, i) >= 0) ? 1 : 0);
   // The ring around a lesson: one slice per run, filled slices = runs done
   function ringStyle(total, filled, color = 'var(--c)') {
@@ -182,7 +185,8 @@
       u.lessons.forEach((L, li) => {
         const lr = learnedIn(d, L), seen = L.some(i => level(d, i) >= 0), done = lr === L.length;
         const locked = !open;
-        if (!locked && done && markMastered(d, lessonKey(u, li))) save();
+        const ran = runsDone(d, lessonKey(u, li), L), left = runsLeft(d, L, ran);
+        if (!locked && (done || ((d.runs || {})[lessonKey(u, li)] || 0) >= MAX_RUNS) && markMastered(d, lessonKey(u, li))) save();
         const complete = !locked && (d.mastered || []).includes(lessonKey(u, li));
         const isNext = !locked && !complete && !nextLesson;
         if (isNext) nextLesson = { ui, li };
@@ -191,7 +195,6 @@
         if (!complete) allAbove = false;
         const state = locked ? 'locked' : done ? 'done' : complete ? 'complete' : seen ? 'started' : 'new';
         const x = Math.round(Math.sin(li * 1.25 + ui * 0.7) * 72);
-        const left = runsLeft(d, L), ran = runsDone(d, lessonKey(u, li), L);
         const ring = locked ? ringStyle(2, 0) : done ? ringStyle(Math.max(ran, 1), Math.max(ran, 1), 'var(--gold)') : ringStyle(ran + left, ran);
         body += `<div class="node-wrap${isNext ? ' has-bubble' : ''}" style="--x:${x}px">
           ${isNext ? `<span class="node-bubble">${esc(seen ? t('Continue') : t('Start'))}</span>${Fun.mascot('idle', `path-mascot ${x > 0 ? 'left' : 'right'}`)}` : ''}
@@ -752,10 +755,10 @@
       deck.runs = deck.runs || {};
       deck.runs[L.key] = (deck.runs[L.key] || 0) + 1;
       const learned = L.pool.filter(i => level(deck, i) >= LEARNED).length, n = L.pool.length;
-      const ran = deck.runs[L.key], left = runsLeft(deck, L.pool);
+      const ran = deck.runs[L.key], left = runsLeft(deck, L.pool, ran);
       const pips = Array.from({ length: Math.min(8, ran + left) }, (_, k) => `<i class="${k < ran ? 'on' : ''}"></i>`).join('');
       const pct = Math.round(masteryOf(deck, L.pool) * 100);
-      const all = learned === n, fresh = all && markMastered(deck, L.key);
+      const all = learned === n || ran >= MAX_RUNS, fresh = all && markMastered(deck, L.key);
       L.repeat = !all;
       if (fresh) { st.masteredCount++; pendingUnlock = true; }
       mastery = `<div class="mastery${all ? ' all' : ''}">
@@ -763,7 +766,7 @@
           <div class="mastery-bar"><div style="--w:${pct}%"></div></div>
           <small class="mastery-sub">${esc(t('{k} of {n} cards learned', { k: learned, n }))}</small>
           <div class="pips" title="${esc(t('Rounds'))}"><span>${esc(t('Rounds'))}</span>${pips}</div>
-          <p>${esc(all ? (fresh ? t('Lesson mastered! The next lesson is unlocked.') : t('You know every card in this lesson.'))
+          <p>${esc(all ? (fresh ? t('Lesson mastered! The next lesson is unlocked.') : learned === n ? t('You know every card in this lesson.') : t('Lesson mastered'))
             : t('{rounds} more to master the lesson.', { rounds: FC.count(left, 'round') }))}</p>
         </div>`;
     }
